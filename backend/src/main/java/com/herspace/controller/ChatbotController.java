@@ -1,46 +1,39 @@
 package com.herspace.controller;
 
-import com.herspace.entity.Product;
-import com.herspace.integration.GeminiClient;
-import com.herspace.repository.ProductRepository;
+import com.herspace.config.SecurityContextUtils;
+import com.herspace.service.ChatbotService;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/chatbot")
 public class ChatbotController {
 
-    private final ProductRepository productRepository;
-    private final GeminiClient geminiClient;
+    private final ChatbotService chatbotService;
 
-    public ChatbotController(ProductRepository productRepository, GeminiClient geminiClient) {
-        this.productRepository = productRepository;
-        this.geminiClient = geminiClient;
+    public ChatbotController(ChatbotService chatbotService) {
+        this.chatbotService = chatbotService;
     }
 
     public record ChatRequest(@NotBlank String message) {}
 
+    @GetMapping("/history")
+    public Map<String, Object> history(@RequestHeader(value = "X-Session-Key", required = false) String sessionKey) {
+        return chatbotService.getHistory(SecurityContextUtils.currentUserIdOrNull(), sessionKey);
+    }
+
     @PostMapping("/message")
-    public ResponseEntity<Map<String, Object>> sendMessage(@RequestBody ChatRequest request) {
-        List<Product> catalog = productRepository.findByIsActiveTrueAndIsAiRecommendedTrue();
-        String catalogContext = catalog.stream()
-                .limit(12)
-                .map(p -> p.getName() + " | ₹" + p.getPrice() + " | " + p.getSubcategory())
-                .collect(Collectors.joining("\n"));
+    public Map<String, Object> sendMessage(
+            @RequestHeader(value = "X-Session-Key", required = false) String sessionKey,
+            @Valid @RequestBody ChatRequest request) {
+        return chatbotService.sendMessage(SecurityContextUtils.currentUserIdOrNull(), sessionKey, request.message());
+    }
 
-        String systemInstruction = """
-                You are HerSpace AI, a warm personal beauty companion.
-                Only recommend products from the HerSpace catalog provided below.
-                Never diagnose medical conditions; refer persistent concerns to a dermatologist.
-                Catalog:
-                """ + catalogContext;
-
-        String reply = geminiClient.askBeautyAssistant(systemInstruction, request.message());
-        return ResponseEntity.ok(Map.of("reply", reply));
+    @DeleteMapping("/history")
+    public Map<String, Object> clear(@RequestHeader(value = "X-Session-Key", required = false) String sessionKey) {
+        return chatbotService.clearHistory(SecurityContextUtils.currentUserIdOrNull(), sessionKey);
     }
 }

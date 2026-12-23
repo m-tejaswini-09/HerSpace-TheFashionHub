@@ -7,21 +7,34 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Configuration
 public class CorsConfig {
 
-    @Value("${herspace.cors.allowed-origins}")
-    private String allowedOrigin;
+    @Value("${herspace.cors.allowed-origins:http://localhost:5173,http://localhost:3000}")
+    private String allowedOriginsCsv;
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+        Set<String> origins = new LinkedHashSet<>();
+        Arrays.stream(allowedOriginsCsv.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty() && !"*".equals(s))
+                .forEach(origins::add);
+        origins.add("http://localhost:5173");
+        origins.add("http://localhost:3000");
+
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of(allowedOrigin, "http://localhost:5173", "http://localhost:3000"));
+        config.setAllowedOrigins(List.copyOf(origins));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Session-Key"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Session-Key", "Accept"));
         config.setAllowCredentials(true);
+        config.setMaxAge(3600L);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
         return source;

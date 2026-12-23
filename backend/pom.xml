@@ -17,7 +17,7 @@
     <description>Spring Boot REST API for HerSpace women's beauty and lifestyle e-commerce platform.</description>
 
     <properties>
-        <java.version>25</java.version>
+        <java.version>21</java.version>
         <jjwt.version>0.12.6</jjwt.version>
     </properties>
 

@@ -47,6 +47,13 @@ export default defineConfig(() => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       // Allow proxied AI Studio / Cloud Run host headers in middleware mode.
       allowedHosts: true as const,
+      // Local full-stack mode: proxy /api to the Java Spring Boot backend (port 8080).
+      proxy: {
+        '/api': {
+          target: process.env.VITE_BACKEND_URL || 'http://localhost:8080',
+          changeOrigin: true,
+        },
+      },
     },
   };
 });

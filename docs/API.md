@@ -1,56 +1,91 @@
-# HerSpace REST API Reference
+# HerSpace – REST API Reference (Spring Boot Backend)
 
-Base URL: `/api` (Express runtime preview) or `http://localhost:8080/api` (Spring Boot backend)
+Base URL: `http://localhost:8080/api` (or via Vite proxy `/api`)
 
-## Authentication
-- `POST /api/auth/register` — Register customer account (BCrypt/scrypt hashed password).
-- `POST /api/auth/login` — Authenticate and receive signed Bearer token.
-- `POST /api/auth/logout` — Clear session.
-- `POST /api/auth/forgot-password` — Generate single-use password reset token.
-- `POST /api/auth/reset-password` — Update password using valid reset token.
-- `GET /api/auth/me` — Fetch signed-in user profile.
+Authentication: Pass `Authorization: Bearer <jwt>` for protected routes. Optional `X-Session-Key` tracks guest chatbot sessions.
 
-## Catalog & Recommendations
-- `GET /api/home` — Homepage banners, categories, trending, bestsellers, new arrivals, articles, reviews.
-- `GET /api/categories` / `GET /api/categories/{id}`
-- `GET /api/brands`
-- `GET /api/products` — Supports `category`, `subcategory`, `brand`, `q`, `minPrice`, `maxPrice`, `minRating`, `inStockOnly`, `filter`, `sort`.
-- `GET /api/products/search?q=...`
-- `GET /api/products/category/{categoryId}`
-- `GET /api/products/{id}` — Full product details, reviews, similar items, frequently paired items.
-- `POST /api/products/{id}/reviews` — Authenticated review creation.
-- `GET /api/recommendations` — Profile- and budget-aware explainable recommendations.
-- `GET /api/offers` — Active coupons, promo banners, seasonal markdowns.
+---
 
-## Cart, Wishlist & Orders
-- `GET /api/cart` / `POST /api/cart/items` / `PUT /api/cart/items/{id}` / `DELETE /api/cart/items/{id}`
-- `POST /api/cart/coupon` — Backend-validated coupon evaluation.
-- `GET /api/wishlist` / `POST /api/wishlist` / `DELETE /api/wishlist/{productId}`
-- `POST /api/orders` / `GET /api/orders` / `GET /api/orders/{id}`
-- `POST /api/orders/{id}/verify-sandbox-payment` — Sandbox payment signature verification.
-- `POST /api/orders/{id}/return` — Cancel or request return with stock & membership spend reversal.
+## Health & Home
+- `GET /api/health` — Backend status check (`UP`).
+- `GET /api/home` — Banners, categories, trending, bestsellers, new arrivals, AI-recommended products, featured brands, beauty articles.
 
-## Membership & Rewards
-- `GET /api/membership` — Public tiers + current user status if signed in.
-- `GET /api/membership/progress` — Eligible cumulative spend and progress to next tier.
-- `GET /api/membership/rewards` — Eligible coupons and sample perks.
+## Authentication (`/api/auth`)
+- `POST /api/auth/register` — `{ fullName, email, password, phone? }` → `{ token, user }` (BCrypt 12 rounds; creates profile, cart, wishlist).
+- `POST /api/auth/login` — `{ email, password }` → `{ token, user }`.
+- `GET /api/auth/me` *(Auth)* — Current user details.
+- `POST /api/auth/forgot-password` — `{ email }` → generates SHA-256 hashed 30-min reset token.
+- `POST /api/auth/reset-password` — `{ token, newPassword }` → updates password.
+- `POST /api/auth/logout` — `{ ok: true }`.
 
-## HerSpace AI Assistant
-- `GET /api/chatbot/history`
-- `POST /api/chatbot/message` — Retrieves matching HerSpace catalog products before calling server-side Gemini API.
-- `DELETE /api/chatbot/history`
+## Profile & Delivery Addresses
+- `GET /api/profile` *(Auth)* — User, beauty/style preferences, saved addresses.
+- `PUT /api/profile` *(Auth)* — Update `fullName`, `phone`.
+- `PUT /api/profile/preferences` *(Auth)* — Update skin/hair/fashion preferences and budget.
+- `GET /api/addresses` *(Auth)* — List saved addresses (default first).
+- `POST /api/addresses` *(Auth)* — Create address (`Home` / `Work` / `Other`, `area`, `postalCode`, etc.).
+- `PUT /api/addresses/{id}` *(Auth)* — Update address (ownership verified).
+- `PATCH /api/addresses/{id}/default` *(Auth)* — Set default address.
+- `DELETE /api/addresses/{id}` *(Auth)* — Delete address (auto-promotes next if default removed).
 
-## Community & Newsletter
-- `GET /api/community` — Articles & approved member tips with search/category filtering.
-- `POST /api/community/posts` — Submit a community beauty tip.
-- `POST /api/community/posts/{id}/like`
-- `POST /api/newsletter`
+## Location & PIN Serviceability
+- `GET /api/location/reverse?lat={lat}&lon={lon}` — Reverse geocode via OpenStreetMap Nominatim.
+- `GET /api/location/search?q={query}` — Search Indian cities, areas, localities, PIN codes.
+- `GET /api/location/serviceability?pincode={6digits}` — Live India Post PIN verification and estimated delivery dates.
 
-## Admin Console (`ROLE_ADMIN` required)
-- `GET /api/admin/analytics`
-- `GET / POST / PUT /api/admin/products`
-- `GET /api/admin/orders` & `PUT /api/admin/orders/{id}/status`
-- `GET /api/admin/users`
-- `GET / POST / PUT /api/admin/coupons`
-- `GET / PUT /api/admin/memberships`
-- `GET /api/admin/moderation`, `PUT /api/admin/reviews/{id}`, `PUT /api/admin/community/{id}`
+## Catalog, Search & Reviews
+- `GET /api/categories` — All 10 categories with subcategories and product counts.
+- `GET /api/categories/{idOrSlug}` — Category metadata + products.
+- `GET /api/brands` — Featured and partner brands with product counts.
+- `GET /api/products` — Query params: `q`, `category`, `brand`, `subcategory`, `minPrice`, `maxPrice`, `minRating`, `trending`, `bestseller`, `newArrival`, `inStockOnly`, `sort` (`price_asc`, `price_desc`, `rating`, `discount`, `newest`, `popular`).
+- `GET /api/products/search?q={q}` — Keyword search.
+- `GET /api/products/category/{categoryId}` — Products by category ID or slug.
+- `GET /api/products/{idOrSlug}` — Enriched product, variants, images, approved reviews, similar & paired products.
+- `POST /api/products/{productId}/reviews` *(Auth)* — Submit review (auto-verifies purchase, recalculates rating).
+- `GET /api/recommendations` — Curated AI-recommended products.
+- `GET /api/offers` — Active coupons and promotions.
+
+## Cart & Wishlist *(Auth)*
+- `GET /api/cart` — Items, subtotal, coupon discount, membership discount, **GST (18%)**, **delivery charge (₹30, free > ₹200)**, **first 3 orders free delivery & zero GST**, final total.
+- `POST /api/cart/items` — `{ productId, quantity, variantId?, variantCode?, variantLabel?, variantOptions?, variantImageUrl?, variantShadeHex? }`.
+- `PUT /api/cart/items/{id}` — `{ quantity }` (`0` removes item).
+- `DELETE /api/cart/items/{id}` — Remove cart item.
+- `POST /api/cart/coupon` — `{ couponCode }` (apply or clear).
+- `DELETE /api/cart/coupon` — Remove applied coupon.
+- `GET /api/wishlist` — Saved products with selected variant details.
+- `POST /api/wishlist/{productId}` — Save product + optional variant snapshot.
+- `DELETE /api/wishlist/{productId}` — Remove saved product.
+
+## Orders & Payments *(Auth)*
+- `GET /api/orders` — Order history for authenticated user.
+- `POST /api/orders` — Atomic order placement from cart, stock validation & decrement, membership spend ledger, payment initialization.
+- `GET /api/orders/{id}` — Single order detail (owner or `ROLE_ADMIN`).
+- `POST /api/orders/{id}/verify-sandbox-payment` — Verify Razorpay payment via HMAC-SHA256 (`MessageDigest.isEqual`) when `PAYMENT_GATEWAY_SECRET` is configured.
+- `POST /api/orders/{id}/return` — Cancel/return order, restock inventory/variants, reverse membership spend.
+
+## Membership, Community & Newsletter
+- `GET /api/membership` — Public list of `ROSE` / `GOLD` / `PLATINUM` tiers.
+- `GET /api/membership/progress` *(Auth)* — Current tier, eligible spend, remaining to next tier, transaction ledger.
+- `GET /api/membership/rewards` *(Auth)* — Tier perks and active offers.
+- `GET /api/community` — Approved community posts.
+- `POST /api/community/posts` *(Auth)* — Publish post.
+- `POST /api/community/posts/{id}/like` *(Auth)* — Like post.
+- `POST /api/newsletter` — Subscribe email.
+
+## AI Beauty Assistant (Gemini — Server-Side Only)
+- `GET /api/chatbot/history` — Conversation history (MySQL-backed).
+- `POST /api/chatbot/message` — `{ message }` → calls `gemini-2.5-flash` via `x-goog-api-key` header with live catalog context and persists messages.
+- `DELETE /api/chatbot/history` — Clears conversation history.
+
+## Admin *(ROLE_ADMIN Required)*
+- `GET /api/admin/analytics` — Sales, orders, customers, low stock, orders-by-status, recent orders.
+- `POST /api/admin/products` — Create product + initial inventory + primary image.
+- `PUT /api/admin/products/{id}` — Update product.
+- `PATCH /api/admin/products/{id}/inventory` — Update stock quantity & low-stock threshold.
+- `DELETE /api/admin/products/{id}` — Soft-delete (`isActive = false`).
+- `GET /api/admin/orders` — List all orders.
+- `PATCH /api/admin/orders/{id}/status` — Update status & tracking number.
+- `GET /api/admin/users` — List all users with spend & membership tier.
+- `GET /api/admin/coupons`, `POST /api/admin/coupons`, `PUT /api/admin/coupons/{id}` — Coupon management.
+- `GET /api/admin/memberships`, `PUT /api/admin/memberships/{tier}` — Membership tier rules.
+- `GET /api/admin/moderation`, `PATCH /api/admin/reviews/{id}`, `PATCH /api/admin/community/{id}` — Content moderation.

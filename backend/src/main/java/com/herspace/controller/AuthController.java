@@ -1,13 +1,11 @@
 package com.herspace.controller;
 
+import com.herspace.config.SecurityContextUtils;
 import com.herspace.dto.AuthDtos.*;
-import com.herspace.entity.User;
-import com.herspace.repository.UserRepository;
-import com.herspace.security.JwtTokenProvider;
+import com.herspace.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -16,42 +14,36 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtTokenProvider tokenProvider;
+    private final AuthService authService;
 
-    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenProvider tokenProvider) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.tokenProvider = tokenProvider;
+    public AuthController(AuthService authService) {
+        this.authService = authService;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest req) {
-        if (userRepository.existsByEmailIgnoreCase(req.email())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Email is already registered."));
-        }
-        User user = new User();
-        user.setFullName(req.fullName().trim());
-        user.setEmail(req.email().trim().toLowerCase());
-        user.setPhone(req.phone());
-        user.setPasswordHash(passwordEncoder.encode(req.password()));
-        user.setRole(User.Role.CUSTOMER);
-        User saved = userRepository.save(user);
-        String token = tokenProvider.generateToken(saved.getId(), saved.getEmail(), saved.getRole().name());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new AuthResponse(token, saved.getId(), saved.getFullName(), saved.getEmail(), saved.getRole().name()));
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(req));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest req) {
-        User user = userRepository.findByEmailIgnoreCase(req.email())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password."));
-        if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid email or password."));
-        }
-        String token = tokenProvider.generateToken(user.getId(), user.getEmail(), user.getRole().name());
-        return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getFullName(), user.getEmail(), user.getRole().name()));
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
+        return ResponseEntity.ok(authService.login(req));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<Map<String, Object>> me() {
+        Long userId = SecurityContextUtils.requireUserId();
+        return ResponseEntity.ok(Map.of("user", authService.getCurrentUser(userId)));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Map<String, Object>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest req) {
+        return ResponseEntity.ok(authService.requestPasswordReset(req));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, Object>> resetPassword(@Valid @RequestBody ResetPasswordRequest req) {
+        return ResponseEntity.ok(authService.resetPassword(req));
     }
 
     @PostMapping("/logout")

@@ -3,6 +3,8 @@ package com.herspace.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +16,8 @@ import java.util.Date;
 @Component
 public class JwtTokenProvider {
 
+    private static final Logger log = LoggerFactory.getLogger(JwtTokenProvider.class);
+
     private final SecretKey key;
     private final long expirationMs;
 
@@ -24,6 +28,7 @@ public class JwtTokenProvider {
         if (configuredSecret != null && configuredSecret.length() >= 32) {
             secretBytes = configuredSecret.getBytes(StandardCharsets.UTF_8);
         } else {
+            log.warn("JWT_SECRET is missing or shorter than 32 chars; generating an ephemeral dev signing key.");
             secretBytes = new byte[32];
             new SecureRandom().nextBytes(secretBytes);
         }

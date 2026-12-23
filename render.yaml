@@ -1,0 +1,39 @@
+# Render Blueprint — HerSpace Spring Boot 3.5 Backend (Docker)
+# Connect this GitHub repository in Render Dashboard -> New -> Blueprint.
+# Supply DB_URL, DB_USERNAME, DB_PASSWORD, GEMINI_API_KEY, and payment keys in the Render Dashboard.
+# Never commit real secrets to GitHub.
+
+services:
+  - type: web
+    name: herspace-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "8080"
+      - key: APP_URL
+        value: https://m-tejaswini-09.github.io
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: JWT_EXPIRATION_MS
+        value: "604800000"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PAYMENT_GATEWAY_KEY
+        sync: false
+      - key: PAYMENT_GATEWAY_SECRET
+        sync: false

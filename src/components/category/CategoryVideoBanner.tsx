@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, ArrowRight, Check, Copy } from 'lucide-react';
 import type { LuxuryCategoryConfig } from '../../config/luxuryCategories';
 import { useStore } from '../../context/StoreContext';
+import { resolveAssetUrl } from '../../utils/assetUrl';
 
 interface CategoryVideoBannerProps {
   category: LuxuryCategoryConfig;
@@ -36,7 +37,7 @@ export const CategoryVideoBanner: React.FC<CategoryVideoBannerProps> = ({
         <div className="relative w-full aspect-[16/11] sm:aspect-[16/8] lg:aspect-[21/8] max-h-[470px] min-h-[300px] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FDF6F3] border border-[#EADAD0] shadow-[0_22px_48px_-24px_rgba(107,36,59,0.22),inset_0_1px_0_rgba(255,255,255,0.9)]">
           {/* Bright, sharp category-specific luxury product photography */}
           <img
-            src={category.bannerImage}
+            src={resolveAssetUrl(category.bannerImage)}
             alt={`${category.title} luxury promotional collection`}
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-center brightness-[1.03] contrast-[1.04] saturate-[1.07]"

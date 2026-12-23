@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Heart, Star, ShoppingBag } from 'lucide-react';
 import { formatINR } from '../../services/api';
 import { getVariantPricing } from '../../utils/variantPricing';
+import { resolveAssetUrl } from '../../utils/assetUrl';
 import { useStore } from '../../context/StoreContext';
 import { ProductPlaceholder } from './ProductPlaceholder';
 import type { Product } from '../../types';
@@ -75,7 +76,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, compact = fal
         {showVerifiedImage ? (
           <>
             <img
-              src={imageUrl}
+              src={resolveAssetUrl(imageUrl)}
               alt={activeShade ? `${product.name} - ${activeShade.name}` : product.name}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}

@@ -69,7 +69,15 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     headers['Authorization'] = `Bearer ${inMemoryToken}`;
   }
 
-  const apiBase = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+  const rawApiBase = (
+    (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE_URL || '/api'
+  )
+    .trim()
+    .replace(/\/+$/, '');
+  const apiBase =
+    /^https?:\/\//i.test(rawApiBase) && !/\/api$/i.test(rawApiBase)
+      ? `${rawApiBase}/api`
+      : rawApiBase;
   const response = await fetch(`${apiBase}${path}`, {
     ...options,
     headers,

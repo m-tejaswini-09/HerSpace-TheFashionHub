@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { LuxuryCategoryConfig } from '../../config/luxuryCategories';
+import { resolveAssetUrl } from '../../utils/assetUrl';
 
 interface LuxuryCategoryTileProps {
   category: LuxuryCategoryConfig;
@@ -29,7 +30,7 @@ export const LuxuryCategoryTile: React.FC<LuxuryCategoryTileProps> = ({
       {/* Consistent 4:3 Glossy Image Container (r_inner = 24px - 8px = 16px) */}
       <div className="relative w-full aspect-[4/3] rounded-[16px] overflow-hidden bg-gradient-to-br from-[#FCEEF2] via-[#FDF5EC] to-[#F4EEF8] ring-1 ring-inset ring-white/70">
         <img
-          src={category.tileImage}
+          src={resolveAssetUrl(category.tileImage)}
           alt={`${category.title} luxury product collection`}
           loading="lazy"
           referrerPolicy="no-referrer"

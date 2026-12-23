@@ -20,6 +20,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { apiRequest, formatINR } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { useStore } from '../context/StoreContext';
 import { BackButton } from '../components/common/BackButton';
 import type { Address, Coupon, DeliveryServiceability, FreebieRule, Order } from '../types';
@@ -502,7 +503,7 @@ export const CartCheckoutPage: React.FC = () => {
               cart.items.map((item) => (
                 <div key={item.id} className="bg-white border border-[#E8E1DC] p-4 sm:p-5 flex gap-4 sm:gap-5">
                   <img
-                    src={item.variantImageUrl || item.product.images[0]}
+                    src={resolveAssetUrl(item.variantImageUrl || item.product.images[0])}
                     alt={`${item.product.name} - ${item.variantLabel}`}
                     referrerPolicy="no-referrer"
                     onClick={() => navigate({ page: 'product', id: item.product.slug })}

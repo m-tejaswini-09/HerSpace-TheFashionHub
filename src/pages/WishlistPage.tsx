@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Heart, ShoppingBag, Trash2 } from 'lucide-react';
 import { formatINR } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { useStore } from '../context/StoreContext';
 import { BackButton } from '../components/common/BackButton';
 import { ProductPlaceholder } from '../components/products/ProductPlaceholder';
@@ -89,7 +90,7 @@ export const WishlistPage: React.FC = () => {
                 >
                   {displayImage ? (
                     <img
-                      src={displayImage}
+                      src={resolveAssetUrl(displayImage)}
                       alt={`${p.name} - ${displayVariant}`}
                       referrerPolicy="no-referrer"
                       className={`w-full h-full object-cover ${isPortrait ? 'object-[50%_20%]' : 'object-center'} transition-transform duration-500 group-hover:scale-[1.04]`}

@@ -15,7 +15,7 @@ import java.util.Set;
 @Configuration
 public class CorsConfig {
 
-    @Value("${herspace.cors.allowed-origins:http://localhost:5173,http://localhost:3000}")
+    @Value("${herspace.cors.allowed-origins:https://m-tejaswini-09.github.io,http://localhost:5173,http://localhost:3000}")
     private String allowedOriginsCsv;
 
     @Bean
@@ -23,8 +23,10 @@ public class CorsConfig {
         Set<String> origins = new LinkedHashSet<>();
         Arrays.stream(allowedOriginsCsv.split(","))
                 .map(String::trim)
+                .map(s -> s.replaceAll("/+$", ""))
                 .filter(s -> !s.isEmpty() && !"*".equals(s))
                 .forEach(origins::add);
+        origins.add("https://m-tejaswini-09.github.io");
         origins.add("http://localhost:5173");
         origins.add("http://localhost:3000");
 

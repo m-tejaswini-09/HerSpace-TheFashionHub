@@ -4,8 +4,17 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({command}) => {
+  // Use /HerSpace-TheFashionHub/ for GitHub Pages production builds (via
+  // VITE_BASE_PATH or GitHub Actions), and / for local dev / root previews.
+  const basePath =
+    process.env.VITE_BASE_PATH ||
+    (command === 'build' && process.env.GITHUB_ACTIONS === 'true'
+      ? '/HerSpace-TheFashionHub/'
+      : '/');
+
   return {
+    base: basePath,
     plugins: [
       react(),
       tailwindcss(),

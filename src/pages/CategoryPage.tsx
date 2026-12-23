@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { useStore } from '../context/StoreContext';
 import {
   getLuxuryCategory,
@@ -524,7 +525,7 @@ export const CategoryPage: React.FC = () => {
                     >
                       <div className="aspect-[4/3] w-full overflow-hidden bg-[#F4F0ED]">
                         <img
-                          src={tab.imageUrl}
+                          src={resolveAssetUrl(tab.imageUrl)}
                           alt={tab.label}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"

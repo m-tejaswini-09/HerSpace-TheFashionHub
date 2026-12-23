@@ -16,6 +16,7 @@ import {
   Star,
 } from 'lucide-react';
 import { apiRequest } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/products/ProductCard';
 import { LuxuryCategoryTile } from '../components/category/LuxuryCategoryTile';
@@ -228,7 +229,7 @@ export const HomePage: React.FC = () => {
           {HERO_PROMO_BANNERS.map((slide, idx) => (
             <img
               key={slide.id}
-              src={slide.image}
+              src={resolveAssetUrl(slide.image)}
               alt={slide.title}
               referrerPolicy="no-referrer"
               className={`absolute inset-0 w-full h-full object-cover object-center brightness-[1.03] contrast-[1.03] saturate-[1.06] transition-opacity duration-700 ${
@@ -450,7 +451,7 @@ export const HomePage: React.FC = () => {
                 className="group relative aspect-[16/9] rounded-2xl overflow-hidden bg-[#FDF6F3] border border-[#EADAD0] shadow-[0_14px_32px_-18px_rgba(107,36,59,0.2)] cursor-pointer text-left"
               >
                 <img
-                  src={promo.image}
+                  src={resolveAssetUrl(promo.image)}
                   alt={promo.title}
                   loading="lazy"
                   referrerPolicy="no-referrer"
@@ -832,7 +833,7 @@ export const HomePage: React.FC = () => {
               >
                 <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#F4F0ED] border border-[#E8E1DC]">
                   <img
-                    src={article.coverImageUrl}
+                    src={resolveAssetUrl(article.coverImageUrl)}
                     alt={article.title}
                     loading="lazy"
                     referrerPolicy="no-referrer"

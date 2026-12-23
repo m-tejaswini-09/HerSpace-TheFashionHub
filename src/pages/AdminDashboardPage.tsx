@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, formatINR } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { useStore } from '../context/StoreContext';
 import { BackButton } from '../components/common/BackButton';
 import { VariantManagerPanel } from '../components/admin/VariantManagerPanel';
@@ -545,7 +546,7 @@ export const AdminDashboardPage: React.FC = () => {
                         <div className="flex items-center gap-2.5">
                           {p.images[0] && (
                             <img
-                              src={p.images[0]}
+                              src={resolveAssetUrl(p.images[0])}
                               alt=""
                               className="w-9 h-7 object-cover rounded border border-[#E8E1DC] shrink-0"
                             />

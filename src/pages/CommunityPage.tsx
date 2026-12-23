@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Heart, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { useStore } from '../context/StoreContext';
 import { BackButton } from '../components/common/BackButton';
 import type { BeautyArticle, CommunityPost } from '../types';
@@ -100,7 +101,7 @@ export const CommunityPage: React.FC = () => {
             className="group cursor-pointer bg-white border border-[#E8E1DC] flex flex-col"
           >
             <div className="aspect-[4/3] overflow-hidden bg-[#F4F0ED]">
-              <img src={article.coverImageUrl} alt={article.title} referrerPolicy="no-referrer" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              <img src={resolveAssetUrl(article.coverImageUrl)} alt={article.title} referrerPolicy="no-referrer" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
             </div>
             <div className="p-5 flex-1 flex flex-col gap-2">
               <p className="text-xs text-[#5C5053]">{article.category} · {article.readTimeMinutes} min</p>
@@ -187,7 +188,7 @@ export const CommunityPage: React.FC = () => {
             <p className="text-xs text-[#B78478]">{reading.category} · {reading.readTimeMinutes} min read</p>
             <h2 className="font-serif text-3xl font-semibold text-[#231C1E] leading-tight pr-6">{reading.title}</h2>
             <p className="text-xs text-[#5C5053]">By {reading.authorName}</p>
-            <img src={reading.coverImageUrl} alt={reading.title} referrerPolicy="no-referrer" className="w-full aspect-[16/9] object-cover bg-[#F4F0ED]" />
+            <img src={resolveAssetUrl(reading.coverImageUrl)} alt={reading.title} referrerPolicy="no-referrer" className="w-full aspect-[16/9] object-cover bg-[#F4F0ED]" />
             <p className="text-sm text-[#231C1E] leading-relaxed whitespace-pre-line">{reading.body}</p>
           </div>
         </div>

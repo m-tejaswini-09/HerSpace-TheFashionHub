@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, ExternalLink, Heart, Loader2, MapPin, ShoppingBag, Star, Truck, Zap } from 'lucide-react';
 import { apiRequest, formatINR } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { getVariantPricing } from '../utils/variantPricing';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/products/ProductCard';
@@ -238,7 +239,7 @@ export const ProductDetailPage: React.FC = () => {
             {product.imageStatus === 'VERIFIED' && Boolean(activeGallerySrc) && !imgFailed ? (
               <>
                 <img
-                  src={activeGallerySrc}
+                  src={resolveAssetUrl(activeGallerySrc)}
                   alt={matchedVariant ? `${product.name} - ${matchedVariant.label}` : product.name}
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
@@ -290,7 +291,7 @@ export const ProductDetailPage: React.FC = () => {
                     activeImage === i ? 'border-[#6B243B]' : 'border-[#E8E1DC]'
                   }`}
                 >
-                  <img src={img} alt={`${product.name} view ${i + 1}`} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                  <img src={resolveAssetUrl(img)} alt={`${product.name} view ${i + 1}`} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>

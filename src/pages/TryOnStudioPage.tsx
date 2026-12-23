@@ -12,6 +12,7 @@ import {
   VideoOff,
 } from 'lucide-react';
 import { apiRequest, formatINR } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { useStore } from '../context/StoreContext';
 import { BackButton } from '../components/common/BackButton';
 import type { Product, SavedTryOnLook } from '../types';
@@ -447,7 +448,7 @@ export const TryOnStudioPage: React.FC = () => {
               <div className="relative w-full h-full">
                 {/* Base / Left Shade */}
                 <img
-                  src={previewImg}
+                  src={resolveAssetUrl(previewImg)}
                   alt="Shade A comparison preview"
                   className="w-full h-full object-cover object-[50%_20%]"
                 />
@@ -459,7 +460,7 @@ export const TryOnStudioPage: React.FC = () => {
                   style={{ clipPath: `inset(0 0 0 ${splitPos}%)` }}
                 >
                   <img
-                    src={previewImg}
+                    src={resolveAssetUrl(previewImg)}
                     alt="Shade B comparison preview"
                     className="w-full h-full object-cover object-[50%_20%]"
                   />
@@ -485,7 +486,7 @@ export const TryOnStudioPage: React.FC = () => {
             ) : (
               <>
                 <img
-                  src={previewImg}
+                  src={resolveAssetUrl(previewImg)}
                   alt="Virtual try-on portrait preview"
                   className="w-full h-full object-cover object-[50%_20%]"
                 />

@@ -127,17 +127,30 @@ const EMPTY_CART: CartSummary = {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
+function getAppBasePath(): string {
+  const raw =
+    ((import.meta as unknown as { env?: Record<string, string> }).env
+      ?.BASE_URL || '/');
+  return raw === '/' ? '' : raw.replace(/\/+$/, '');
+}
+
 function routeToPath(next: AppRoute): string | null {
-  if (next.page === 'home') return '/';
-  if (next.page === 'wishlist') return '/wishlist';
-  if (next.page === 'cart') return '/cart';
-  if (next.page === 'category') return `/${next.slug}`;
+  const base = getAppBasePath();
+  if (next.page === 'home') return `${base}/`;
+  if (next.page === 'wishlist') return `${base}/wishlist`;
+  if (next.page === 'cart') return `${base}/cart`;
+  if (next.page === 'category') return `${base}/${next.slug}`;
   return null;
 }
 
 function parseRouteFromLocation(): AppRoute {
   if (typeof window === 'undefined') return { page: 'home' };
-  const clean = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  const base = getAppBasePath();
+  let pathname = window.location.pathname;
+  if (base && pathname.toLowerCase().startsWith(base.toLowerCase())) {
+    pathname = pathname.slice(base.length);
+  }
+  const clean = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   if (clean === 'wishlist') return { page: 'wishlist' };
   if (clean === 'cart') return { page: 'cart' };
   if (isLuxuryCategorySlug(clean)) {
@@ -668,7 +681,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setHistory((prev) => {
       if (prev.length === 0) {
         try {
-          window.history.pushState({ herspaceRoute: { page: 'home' } }, '', '/');
+          window.history.pushState({ herspaceRoute: { page: 'home' } }, '', `${getAppBasePath()}/`);
         } catch {
           // Ignore iframe history errors
         }

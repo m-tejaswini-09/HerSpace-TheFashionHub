@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
+    "build:pages": "VITE_BASE_PATH=/HerSpace-TheFashionHub/ vite build",
     "start": "node server.ts",
     "preview": "vite preview",
+    "preview:pages": "VITE_BASE_PATH=/HerSpace-TheFashionHub/ vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },

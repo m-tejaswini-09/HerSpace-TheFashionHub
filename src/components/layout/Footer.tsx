@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { apiRequest } from '../../services/api';
 import { useStore } from '../../context/StoreContext';
+import { resolveAssetUrl } from '../../utils/assetUrl';
 
 export const Footer: React.FC = () => {
   const { navigate, notify } = useStore();
@@ -82,7 +83,7 @@ export const Footer: React.FC = () => {
               <li><button type="button" onClick={() => navigate({ page: 'community' })} className="hover:text-[#6B243B]">Beauty Community</button></li>
               <li>
                 <a
-                  href="/assets/aistudio/HerSpace_Brand_and_Product_Image_Reference_d21931bf.pdf"
+                  href={resolveAssetUrl('/assets/aistudio/HerSpace_Brand_and_Product_Image_Reference_d21931bf.pdf')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#6B243B]"

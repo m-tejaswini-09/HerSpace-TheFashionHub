@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HerSpace — Redirecting</title>
+    <script>
+      (function () {
+        var repoBase = '/HerSpace-TheFashionHub';
+        var path = window.location.pathname || '/';
+        var search = window.location.search || '';
+        var hash = window.location.hash || '';
+        // Strip the repository subpath if present so only the in-app route is forwarded.
+        var relative = path.toLowerCase().indexOf(repoBase.toLowerCase()) === 0
+          ? path.slice(repoBase.length)
+          : path;
+        if (!relative || relative.charAt(0) !== '/') {
+          relative = '/' + relative;
+        }
+        // Reject scheme-relative or external paths to prevent open redirects.
+        if (relative.indexOf('//') === 0) {
+          relative = '/';
+        }
+        var target = repoBase + '/?__hs_route=' + encodeURIComponent(relative + search) + hash;
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

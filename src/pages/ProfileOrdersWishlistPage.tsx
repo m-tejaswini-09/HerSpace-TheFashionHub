@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Edit3, MapPin, ShoppingBag, Star, Trash2 } from 'lucide-react';
 import { apiRequest, formatINR } from '../services/api';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { useStore } from '../context/StoreContext';
 import { BackButton } from '../components/common/BackButton';
 import type {
@@ -362,7 +363,7 @@ export const ProfileOrdersWishlistPage: React.FC = () => {
             <h3 className="font-serif text-2xl font-semibold text-[#231C1E]">Matched For You</h3>
             {recommended.slice(0, 4).map((p) => (
               <div key={p.id} className="bg-white border border-[#E8E1DC] p-3 flex items-center gap-3">
-                <img src={p.images[0]} alt={p.name} referrerPolicy="no-referrer" className="w-16 h-16 object-cover bg-[#F4F0ED] shrink-0" />
+                <img src={resolveAssetUrl(p.images[0])} alt={p.name} referrerPolicy="no-referrer" className="w-16 h-16 object-cover bg-[#F4F0ED] shrink-0" />
                 <div className="min-w-0 flex-1">
                   <button type="button" onClick={() => navigate({ page: 'product', id: p.slug })} className="text-sm font-semibold text-[#231C1E] hover:text-[#6B243B] text-left truncate block w-full">{p.name}</button>
                   <p className="text-xs text-[#6B243B]">{p.matchReason}</p>
@@ -459,7 +460,7 @@ export const ProfileOrdersWishlistPage: React.FC = () => {
                 };
                 return (
                   <div key={w.id} className="bg-white border border-[#E8E1DC] rounded-2xl overflow-hidden flex flex-col">
-                    <img src={displayImg} alt={w.product.name} referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-cover bg-[#F4F0ED]" />
+                    <img src={resolveAssetUrl(displayImg)} alt={w.product.name} referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-cover bg-[#F4F0ED]" />
                     <div className="p-4 flex-1 flex flex-col gap-3">
                       <div>
                         <p className="text-xs text-[#5C5053]">{w.product.brandName}</p>

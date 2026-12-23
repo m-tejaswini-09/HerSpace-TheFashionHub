@@ -15,6 +15,21 @@
   </head>
   <body class="bg-[#FCFBF9] text-[#231C1E] antialiased selection:bg-[#E8C6CF]/50 selection:text-[#231C1E]">
     <div id="root"></div>
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var redirected = params.get('__hs_route');
+          if (redirected && redirected.charAt(0) === '/' && redirected.indexOf('//') !== 0) {
+            var base = window.location.pathname.replace(/\/+$/, '');
+            var clean = base + redirected;
+            window.history.replaceState(null, '', clean + window.location.hash);
+          }
+        } catch (e) {
+          // Ignore URL restore errors
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

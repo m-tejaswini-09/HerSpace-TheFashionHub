@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageCircle, Send, Trash2, X, ShoppingBag } from 'lucide-react';
 import { apiRequest, formatINR } from '../../services/api';
+import { resolveAssetUrl } from '../../utils/assetUrl';
 import { useStore } from '../../context/StoreContext';
 import type { ChatMessage } from '../../types';
 
@@ -197,7 +198,7 @@ export const HerSpaceAIWidget: React.FC = () => {
                         className="flex items-center gap-3 p-2.5 bg-white border border-[#E8E1DC]"
                       >
                         <img
-                          src={p.images[0]}
+                          src={resolveAssetUrl(p.images[0])}
                           alt={p.name}
                           referrerPolicy="no-referrer"
                           className="w-12 h-12 object-cover bg-[#F4F0ED] shrink-0"

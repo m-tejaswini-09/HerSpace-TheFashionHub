@@ -1,0 +1,6 @@
+{
+  "name": "HerSpace",
+  "description": "Her Beauty. Her Style. Her Space. — An AI-powered women's beauty and lifestyle e-commerce platform with personalized skincare, makeup, haircare, fashion, membership rewards, and beauty community.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

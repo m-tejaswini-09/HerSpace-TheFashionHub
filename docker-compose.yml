@@ -1,0 +1,19 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: herspace-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: herspace
+      MYSQL_USER: ${DB_USERNAME:-herspace_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-CHANGE_ME}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-CHANGE_ME_ROOT}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed-data.sql:/docker-entrypoint-initdb.d/02-seed-data.sql:ro
+      - herspace_mysql_data:/var/lib/mysql
+
+volumes:
+  herspace_mysql_data:

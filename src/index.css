@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-ivory: #fcfbf9;
+  --color-linen: #f4f0ed;
+  --color-lavender-mist: #f3f0f7;
+  --color-blush: #ebd4da;
+  --color-champagne: #c8a97e;
+  --color-rose-gold: #b78478;
+  --color-burgundy: #6b243b;
+  --color-burgundy-dark: #541b2d;
+  --color-ink: #231c1e;
+  --color-taupe: #5c5053;
+  --color-hairline: #e8e1dc;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #fcfbf9;
+    color: #231c1e;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #6b243b;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes hs-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-rise {
+  animation: hs-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-rise-delayed {
+  animation: hs-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.animate-hero-rise-late {
+  animation: hs-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes hs-balloon-float {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--sway, 18px), -62vh, 0) rotate(4deg);
+    opacity: 0.88;
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 18px) * -0.6), -128vh, 0) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+.animate-balloon-float {
+  animation-name: hs-balloon-float;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+@keyframes hs-balloon-bob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--tilt-start, -1.5deg));
+  }
+  50% {
+    transform: translate3d(var(--drift-x, 6px), var(--drift-y, -11px), 0) rotate(var(--tilt-end, 2deg));
+  }
+}
+
+.animate-balloon-bob {
+  animation-name: hs-balloon-bob;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .animate-balloon-float,
+  .animate-balloon-bob {
+    animation: none !important;
+  }
+}

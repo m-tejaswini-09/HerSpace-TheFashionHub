@@ -11,6 +11,7 @@ RUN mvn -B -DskipTests clean package
 
 # Minimal runtime image running as non-root user
 FROM eclipse-temurin:21-jre-alpine
+RUN apk add --no-cache wget
 WORKDIR /app
 
 RUN addgroup -S herspace && adduser -S herspace -G herspace
